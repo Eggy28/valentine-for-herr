@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Valentine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Neue', cursive;
+            background-color: #2b0d0d;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- CELEBRATION SCREEN --- */
+        #celebration {
+            display: none; 
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #2b0d0d; 
+            z-index: 100;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #bg-cats-container {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 101; 
+            pointer-events: none;
+        }
+
+        .messy-cat {
+            position: absolute;
+            width: 130px; 
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+            transition: all 0.5s ease-out;
+        }
+
+        /* --- MAIN CARD --- */
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1); 
+            backdrop-filter: blur(5px);
+            padding: 25px; 
+            border-radius: 25px;
+            border: 3px solid #d32f2f;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
+            z-index: 10;
+            max-width: 90%;
+            width: 320px; 
+        }
+
+        .main-gif {
+            width: 100%;
+            height: auto;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border: 2px solid #d32f2f;
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 1.8rem; 
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        button {
+            padding: 10px 25px; 
+            font-size: 1.2rem; 
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: transform 0.2s; 
+            font-family: 'Comic Neue', cursive;
+            font-weight: bold;
+        }
+
+        #yesBtn {
+            background-color: #d32f2f;
+            color: white;
+            box-shadow: 0 4px #9a0007;
+        }
+
+        #noBtn {
+            background-color: #424242;
+            color: white;
+            transition: all 0.15s ease; 
+            position: relative;
+            z-index: 9999; 
+        }
+
+        /* --- CELEBRATION CONTENT --- */
+        .yippie-gif {
+            width: 300px;
+            height: auto;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+            z-index: 105; 
+        }
+
+        .celebration-text {
+            color: white;
+            font-size: 3rem;
+            text-align: center;
+            text-shadow: 0 0 20px #ff0000;
+            animation: bounce 0.5s infinite alternate;
+            z-index: 105; 
+        }
+
+        @keyframes bounce {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="mainCard">
+        <img src="intro.gif" alt="Staring Cat" class="main-gif">
+        <h1>Will you be my Valentine?</h1>
+        <div class="buttons">
+            <button id="yesBtn">YESSS!!! ❤️</button>
+            <button id="noBtn">No</button>
+        </div>
+    </div>
+
+    <div id="celebration">
+        <div id="bg-cats-container"></div>
+        <img src="celebration.gif" alt="Yippee Cat" class="yippie-gif">
+        <h1 class="celebration-text"> SHE SAID YES!!! 🎉❤️</h1>
+    </div>
+
+    <audio id="introSound" src="intro.mp3" loop autoplay></audio>
+    <audio id="yippieSound" src="yippe.mp3"></audio>
+    <audio id="funnyMusic" src="happy.mp3" loop></audio>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const mainCard = document.getElementById('mainCard');
+        const celebration = document.getElementById('celebration');
+        const introSound = document.getElementById('introSound');
+        const yippieSound = document.getElementById('yippieSound');
+        const funnyMusic = document.getElementById('funnyMusic');
+        const bgCatsContainer = document.getElementById('bg-cats-container');
+
+        // --- MUSIC SETUP ---
+        introSound.volume = 0.5;
+        document.body.addEventListener('click', function() {
+            if (introSound.paused && mainCard.style.display !== 'none') {
+                introSound.play();
+            }
+        });
+
+        // --- NO BUTTON LOGIC ---
+        function moveButton() {
+            if (noBtn.style.position !== 'fixed') {
+                const rect = noBtn.getBoundingClientRect();
+                noBtn.style.position = 'fixed';
+                noBtn.style.left = rect.left + 'px';
+                noBtn.style.top = rect.top + 'px';
+                document.body.appendChild(noBtn);
+            }
+            const margin = 20;
+            const maxX = window.innerWidth - noBtn.offsetWidth - margin;
+            const maxY = window.innerHeight - noBtn.offsetHeight - margin;
+            const currentX = parseFloat(noBtn.style.left);
+            const currentY = parseFloat(noBtn.style.top);
+            let hopX = (Math.random() - 0.5) * 400; 
+            let hopY = (Math.random() - 0.5) * 400;
+            let newX = currentX + hopX;
+            let newY = currentY + hopY;
+            if (newX < margin) newX = margin;
+            if (newX > maxX) newX = maxX;
+            if (newY < margin) newY = margin;
+            if (newY > maxY) newY = maxY;
+            noBtn.style.left = newX + 'px';
+            noBtn.style.top = newY + 'px';
+        }
+        noBtn.addEventListener('mouseover', moveButton);
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveButton();
+        });
+
+        // --- YES BUTTON LOGIC ---
+        yesBtn.addEventListener('click', function() {
+            introSound.pause();
+            introSound.currentTime = 0;
+            if (noBtn) noBtn.style.display = 'none'; 
+            mainCard.style.display = 'none';
+            celebration.style.display = 'flex';
+            
+            yippieSound.play();
+            setTimeout(() => { funnyMusic.play(); }, 500);
+
+            // Spawn Cats
+            const localGifs = [
+                'bg1.gif', 'bg2.gif', 'bg3.gif', 'bg4.gif', 
+                'bg5.gif', 'bg6.gif', 'bg7.gif', 'bg8.gif', 
+                'bg9.gif', 'bg10.gif', 'bg11.gif', 'bg12.gif'
+            ];
+            
+            // --- FIXED SAFE SPOTS (Using only TOP and LEFT) ---
+            const safeSpots = [
+                // Top Row
+                { top: '5%', left: '10%' }, { top: '5%', left: '45%' }, { top: '5%', left: '80%' },
+                // Right Column
+                { top: '30%', left: '85%' }, { top: '55%', left: '85%' }, { top: '80%', left: '85%' },
+                // Bottom Row
+                { top: '85%', left: '60%' }, { top: '85%', left: '35%' }, { top: '85%', left: '10%' },
+                // Left Column
+                { top: '60%', left: '5%' }, { top: '35%', left: '5%' }, { top: '20%', left: '25%' } // Filler
+            ];
+
+            localGifs.forEach((gif, index) => {
+                const img = document.createElement('img');
+                img.src = gif;
+                img.classList.add('messy-cat');
+                const spot = safeSpots[index % safeSpots.length];
+                img.style.top = spot.top;
+                img.style.left = spot.left;
+                img.style.transform = `rotate(${Math.floor(Math.random() * 40) - 20}deg)`;
+                bgCatsContainer.appendChild(img);
+            });
+
+            // Fireworks
+            var duration = 5 * 1000;
+            var end = Date.now() + duration;
+            (function frame() {
+                confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0, y: 0.7 }, colors: ['#ff0000', '#ffffff', '#ff69b4'] });
+                confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1, y: 0.7 }, colors: ['#ff0000', '#ffffff', '#ff69b4'] });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        });
+    </script>
+</body>
+</html>
